@@ -6,6 +6,6 @@ This wiki is a guide that hopes to make installing and setting up Jest as well a
 
 1) Why writing Jest tests is important
 2) How to install Node.js and NPM (Node Package Manager)  
-3) How to install sfdx-lwc-jest in your Salesforce project  
+3) How to setup your Salesforce project to work with Jest  
 4) How to write a jest test  
 5) How to run your jest tests  
