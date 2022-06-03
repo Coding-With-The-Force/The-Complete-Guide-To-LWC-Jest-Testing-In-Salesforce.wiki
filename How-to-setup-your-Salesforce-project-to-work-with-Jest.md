@@ -1,0 +1,1 @@
+# How to setup your Salesforce project to work with Jest
