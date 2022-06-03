@@ -17,6 +17,16 @@ After that command finishes executing you should see a package.json file in your
 
 ### Installing the LWC Jest Node Module  
 
-After setting up your package.json file you will need to install the [sfdx-lwc-jest node module](https://github.com/salesforce/sfdx-lwc-jest) 
+After setting up your package.json file you will need to install the [sfdx-lwc-jest node module](https://github.com/salesforce/sfdx-lwc-jest) (basically you need to install the code that will actually enable you to test your lwc's). To do that, in the IDE that you have your project open in, open your console and type the following command:  
+
+1) The following command installs the sfdx lwc jest node module local to your project as a [devDependency](https://docs.npmjs.com/cli/v8/configuring-npm/package-json#devdependencies) in your Package.json file: npm install @salesforce/sfdx-lwc-jest --save-dev 
+
+After running the above command, two things should happen:  
+
+1) You should see a new folder in your project (unless it existed previously for a different reason) named "node_modules" and within that folder you should see a sub-folder named "@salesforce" and a sub-folder within it named "sfdx-lwc-jest".  
+2) You should also see that your package.json file was updated and the devDependencies section should have "@salesforce/sfdx-lwc-jest:[version number]" within it ([version number] would be replaced by an actual version number like 0.8.0 for example).  
+
+If you see both of these things, congratulations, you have successfully installed Jest in your project and you're ready to start writing LWC 
+Jest tests! 
 
 ***
