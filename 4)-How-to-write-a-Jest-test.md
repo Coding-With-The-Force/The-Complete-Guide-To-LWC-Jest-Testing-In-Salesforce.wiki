@@ -83,4 +83,47 @@ The above code has successfully appended the lightning web component named "comp
 
 ***
 
-###
+### How to test Data Binding with Jest Tests  
+
+Data binding in your html file of your LWC is likely one of the most common things you do in all of your LWC's. In this section we're gonna figure out exactly how to test that those data binds are displaying exactly what you intended for them to test. So let's get to it!
+
+***
+
+### How to test Events with Jest Tests  
+
+Chances are in the vast majority of your LWC's you're going to have js events incorporated somewhere, maybe a simple onchange event, or maybe a CustomEvent you made for your particular needs! In any event, we need to learn how to test those bad boiz, so let's get to it!  
+
+***
+
+### How to test Conditional Rendering with Jest Tests  
+
+Conditional rendering is pretty common in most LWC's, and making sure that an element is only rendered in the right scenario is crucial to ensuring your component works as intended (pending that's a feature of your LWC of course lol). In this section we're gonna find out how to test those scenarios, so let's check, check, check it outttt.  
+
+***
+
+### How to test Iterators with Jest Tests  
+
+Iterators, for:each and everything inbetween are gonna show up in tons of LWC's you make, and figuring out how to test them isn't the most obvious thing in the world. Let's go through a couple examples together on how to test iterators of every kind in your LWC's.
+
+***
+
+### How to test Nested Components with Jest Tests  
+
+Got a component inside your component? Child components are likely a part of any quality made LWC and we absolutely need to know how to test that they are reacting right as well, so let's run through an example together of how to figure out whether your parent LWC's sweet cute little child LWC is working as expected below.   
+
+***
+
+### How to test @wire with Jest Tests  
+
+You, me, and your best friend Jean Ralphio have all got @wire methods in our LWC's whether we like it or not, let's figure out how to test those cutie pies below.  
+
+
+
+***
+
+### How to test Apex Method Calls with Jest Tests  
+
+If you aren't callin Apex somewhere in your LWC, was it even worth writing? Probably not. Lol, ok, that's definitely not true, but we still need to know how to test those Apex calls within our LWC's when we make them, so let's figure out how, ok pal??  
+
+
+
