@@ -23,4 +23,4 @@ The above commands when run should just display a version number to you in the p
 
 ### How to Upgrade Node.js and NPM in the future  
 
-There are multiple options available to upgrade Node.js and NPM, but the simplest way to upgrade node when new releases come out is to simply go back to the download page linked above and choose the latest version and install it. There are options like [n node.js version manager](https://github.com/tj/n) that you can look into here if you are interested in managing upgrades from your shell/console however.
+There are multiple options available to upgrade Node.js and NPM, but the simplest way to upgrade node when new releases come out is to simply go back to the download page linked above and choose the latest version and install it. There are options like [node.js version manager](https://github.com/tj/n) that you can look into here if you are interested in managing upgrades from your shell/console however.
