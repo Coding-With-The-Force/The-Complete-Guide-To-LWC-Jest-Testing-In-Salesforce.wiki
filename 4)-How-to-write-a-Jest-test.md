@@ -71,7 +71,7 @@ import componentYouAreTesting from 'c/componentYouAreTesting';
 describe('componentYouAreTesting Test Suite", ()=>{
     test('example creation of dom element', ()=>{
         const testingComponent = createElement('c-component-you-are-testing', {
-            is:componentYouAreTesting;
+            is:componentYouAreTesting
         });
         document.body.appendChild(testingComponent);
     });
@@ -87,11 +87,57 @@ The above code has successfully appended the lightning web component named "comp
 
 Data binding in your html file of your LWC is likely one of the most common things you do in all of your LWC's. In this section we're gonna figure out exactly how to test that those data binds are displaying exactly what you intended for them to test. So let's get to it!
 
+Ok, so first things first, we need an actual LWC this time with both an html and a js file. I have a prebuilt example below. The name of the prebuilt LWC is "jest_data_bind_example" (this is important when we get to the actual jest test further down):  
+
+_**jest_data_bind_example JS File:**_
+```
+import {LightningElement} from 'lwc';
+
+export default class JestDataBindExample extends LightningElement {
+	paragraphText = "Hi I'm a Talapia";
+}
+```
+
+_**jest_data_bind_example HTML File:**_
+```
+<template>
+	<p>{paragraphText}</p>
+</template>
+```  
+
+What we're gonna do next is build a jest test that will allow us to check that the value of that bind variable is indeed "Hi I'm a Talapia". Let's check out how to do that below with a jest example:
+
+_**Jest File:**_
+```
+import {createElement} from 'lwc';
+import jestDataBindExample from 'c/jest_data_bind_example';
+
+describe('dataBindTests', ()=>{
+	test('checkingParagraphText', ()=>{
+		//Creating the jest_data_bind_example using the createElement command, so that we can test it
+		const paragraphComponent = createElement('c-jest_data_bind_example', {
+			//verifying we made the correct element
+			is:jestDataBindExample
+		});
+		//Appending the jest_data_bind_example component to the document/DOM
+		document.body.appendChild(paragraphComponent);
+		//Finding our paragraph tag we've placed our variable in
+		const paragraphText = paragraphComponent.shadowRoot.querySelector('p');
+		//Verifying that we indeed have the text Hi I'm a Talapia in the paragraph tag
+		expect(paragraphText.textContent).toBe("Hi I'm a Talapia");
+	});
+});
+``` 
+
+As you can see, this is thankfully not particularly hard to do at all! In the jest test we just create our component, place the component into the DOM (Document Object Model), find our paragraph element, and then verify that the textContent of that paragraph element is indeed what we believe it to be. Pretty nice and easy lemon squeezy, but then again, this is a very simple example, as we go on you will see things get slightly more complicated, but if you read each of these sections in order, by the time you get to the complicated stuff it'll be nbd. 
+
 ***
 
 ### How to test Events with Jest Tests  
 
-Chances are in the vast majority of your LWC's you're going to have js events incorporated somewhere, maybe a simple onchange event, or maybe a CustomEvent you made for your particular needs! In any event, we need to learn how to test those bad boiz, so let's get to it!  
+Chances are in the vast majority of your LWC's you're going to have js events incorporated somewhere, maybe a simple onchange event, or maybe a CustomEvent you made for your particular needs! In any event, we need to learn how to test those bad boiz, so let's get to it! 
+
+ 
 
 ***
 
