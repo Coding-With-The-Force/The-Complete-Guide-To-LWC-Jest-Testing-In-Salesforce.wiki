@@ -137,7 +137,69 @@ As you can see, this is thankfully not particularly hard to do at all! In the je
 
 Chances are in the vast majority of your LWC's you're going to have js events incorporated somewhere, maybe a simple onchange event, or maybe a CustomEvent you made for your particular needs! In any event, we need to learn how to test those bad boiz, so let's get to it! 
 
- 
+First things first, before we get to the jest test we need to ensure that we have a component with an actual event in it. So, let's just continue to add on to our existing component that we started building in the data binding section and give it a button that will change the value of the bind variables text on the click of the button.
+
+LWC HTML File:
+
+```
+<template>
+	<p>{paragraphText}</p>
+	<lightning-button onclick={changePText}>Get New Paragraph Text</lightning-button>
+</template>
+```
+
+LWC JS File:
+
+```
+import {LightningElement} from 'lwc';
+
+export default class JestDataBindExample extends LightningElement {
+	paragraphText = "Hi I'm a Talapia";
+
+	changePText(){
+		this.paragraphText = "Hi I'm a taco";	
+	}
+}
+```
+
+LWC Jest Test File:
+
+```
+import {createElement} from 'lwc';
+import jestDataBindExample from 'c/jest_data_bind_example';
+
+describe('dataBindTests', ()=>{
+	beforeEach(()=>{
+		//Creating the jest_data_bind_example using the createElement command, so that we can test it
+		const lwc_jest_example_component = createElement('c-jest_data_bind_example', {
+			//verifying we made the correct element
+			is:jestDataBindExample
+		});
+		//Appending the jest_data_bind_example component to the document/DOM
+		document.body.appendChild(lwc_jest_example_component);
+	});
+
+	test('testingOnClickEvent', ()=>{
+		const lwc_jest_example_component = document.querySelector('c-jest_data_bind_example');
+		const button = lwc_jest_example_component.shadowRoot.querySelector('lightning-button');
+		//triggering the onclick event on the button
+		button.dispatchEvent(new CustomEvent('click'));
+		//Waiting for our onclick event to finish
+		return Promise.resolve().then(()=>{
+			//Finding our paragraph tag we've placed our variable in
+			const paragraphText = lwc_jest_example_component.shadowRoot.querySelector('p');
+			//Verifying that we indeed have the text Hi I'm a Taco in the paragraph tag after the event is run
+			expect(paragraphText.textContent).toBe("Hi I'm a taco");
+		});
+	});
+});
+```
+
+As you can see from the above files we've now added a button with the onclick event to the LWC. The onclick will alter the text in our bind variable to the value "Hi I'm a taco". Now we just need to test it! 
+
+To do so we are finding the button in the DOM here ```const button = lwc_jest_example_component.shadowRoot.querySelector('lightning-button');```, once we find the button we need to click it somehow to actually force the event to take place, and we do so by dispatching a custom event from it as show here ```button.dispatchEvent(new CustomEvent('click'));```. 
+
+We have now successfully dispatched our event in our jest test! However we need to wait for our event to finish (since events occur asynchronously in JavaScript), we can do so using Promise.resolve(). After waiting for our event to finish we can now check the content of the paragraph texts bind variable to see if our event updated it successfully.
 
 ***
 
