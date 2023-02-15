@@ -573,6 +573,12 @@ If you aren't callin Apex somewhere in your LWC, was it even worth writing? Prob
 
 If you haven't used LMS yet, honestly you are missin out. It's one of the more complicated things to test, but it's not crazy hard, we'll just have to use more of that stubbing we found out about when testing apex class calls! Let's check check check it outttttt.  
 
+***
+
+### How to Test Navigation Mixins with Jest Tests  
+
+Navigation Mixins are frequently used in LWC's yet there is unfortunately no simple way to mock them, so let's figure out how to suffer through nav mixin mocking together lol.
+
   
 
 
