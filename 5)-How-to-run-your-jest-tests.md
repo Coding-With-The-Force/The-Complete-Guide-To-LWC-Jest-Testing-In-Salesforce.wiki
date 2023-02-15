@@ -8,7 +8,7 @@ Once you've setup your project and written your jest tests, you likely want to a
 
 The way to run your jest tests without writing custom scripts is to just run one of the two commands below in your Terminal:
 
-Run All Jest Tests in your Project:
+**Run All Jest Tests in your Project:**
 
 ```
 node ./node_modules/@salesforce/sfdx-lwc-jest
@@ -19,7 +19,7 @@ Run a Single Jest Test in your Project:
 
 There are two ways to run a single jest file in your project, you can either use the exact path of the LWC component or just use the name of the component using the -t parameter in the command. We'll take a look at both below:
 
-**Optional -t Parameter Example:**
+**Optional -t Parameter Example (Suggested Approach):**
 ```
 node ./node_modules/@salesforce/sfdx-lwc-jest
 /bin/sfdx-lwc-jest -t nameOfLWCComponent
