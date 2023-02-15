@@ -462,7 +462,104 @@ I realize this is a simple example, but this should give you a good idea of how 
 
 You, me, and your best friend Jean Ralphio have all got @wire methods in our LWC's whether we like it or not, let's figure out how to test those cutie pies below.  
 
+Testing @wire calls is gonna require our first introduction to mocking data for our jest tests (well kinda, we've also mocked less complicated things up above with the iterators). The way to go about mocking data for our jest tests is to create a subfolder inside of our "__test__" folder and create json files within that new subfolder. I personally typically name that subfolder "mockData", but you can call it whatever you want. We'll come back to this in just a moment, but feel free to create that subfolder ahead of time if you'd like.
 
+Let's take a look at a simple LWC that uses a @wire for a call to an apex method before we get into the jest test.
+
+**Apex Class:**
+
+```
+public with sharing class Jest_Wire_Example{
+	@AuraEnabled(cacheable=true)
+	public static List<Account> getAcctList(){
+		return [SELECT Id, Name FROM Account WHERE Name = 'Matts Account'];
+	}
+}
+``` 
+
+**LWC JS File:**  
+
+```
+import {LightningElement, wire} from 'lwc';
+import getAccounts from '@salesforce/apex/Jest_Wire_Example.getAcctList';
+
+export default class JestDataBindExample extends LightningElement {
+	@wire(getAccounts)
+	accounts;
+}
+``` 
+
+**LWC HTML File:**  
+
+```
+<template>
+	<template for:each={accounts.data} for:item="account">
+		<p class="acctInfo" key={account.Id}>
+			{account.Name}
+		</p>
+	</template>
+</template>
+```
+
+As you can maybe gather from the above component files, what we are essentially doing is querying for accounts in our apex controller, retrieving them via a @wire call, storing them in the accounts variable in our JS file and then displaying them using a for:each iterator in our HTML. Nothing too wild here, however, there is no way for us to actually query the Accounts object in Salesforce when running our jest tests, because our jest tests don't run inside our Salesforce org, they run in a little world of their own. So how will we will actually be able to test this?? As mentioned above, we will be mocking our data! If you haven't made that folder mentioned above, please do so now! Once you have made that folder, create a JSON file within it. You can name this JSON file whatever you want, but for this example I have named it "wireMockData". Let's take a look at the "wireMockData" JSON together now.
+
+**wireMockData JSON: **  
+```
+[
+  {"Name":  "Matts Account", "Id":  "0014R00002fDGthQAG"},
+  {"Name":  "Matts Account", "Id":  "0014R00002fDGtdFAL"}
+]
+```
+
+As you can see it's just a JSON representation of a couple accounts. You'll wanna find the exact JSON structure of your @wire data to put in your wireMockData file, which you can do by using a console.log in your LWC like so ```console.log(JSON.stringify(this.accounts.data))```. Now that our JSON file is built, let's check out the jest test and see how we can actually use this mock data to test our @wire call.
+
+**LWC Jest Test File: **  
+```
+import {createElement} from 'lwc';
+import jestDataBindExample from 'c/jest_data_bind_example';
+//Importing this so that we can fake a wire call
+import {registerApexTestWireAdapter} from '@salesforce/sfdx-lwc-jest';
+//Importing this to indicate which fake wire call we should make
+import getAccounts from '@salesforce/apex/Jest_Wire_Example.getAcctList';
+
+//Importing our mockData JSON file
+const mockAccounts = require('./mockData/wireMockData.json');
+//Registering our test wire adapter
+const getAccountsWireAdapter = registerApexTestWireAdapter(getAccounts);
+
+describe('dataBindTests', ()=>{
+	beforeEach(()=>{
+		//Creating the jest_data_bind_example using the createElement command, so that we can test it
+		const lwc_jest_example_component = createElement('c-jest_data_bind_example', {
+			//verifying we made the correct element
+			is:jestDataBindExample
+		});
+		//Appending the jest_data_bind_example component to the document/DOM
+		document.body.appendChild(lwc_jest_example_component);
+	});
+
+	test('wire service data retrieval', ()=>{
+		const lwc_jest_example_component = document.querySelector('c-jest_data_bind_example');
+		//mocking our the call to our wire service using the emit method
+		getAccountsWireAdapter.emit(mockAccounts);
+                //Using Promise.resolve() to wait until our wire call is finished executing before continuing our test
+		return Promise.resolve().then(() =>{
+			const wireIterationArray = lwc_jest_example_component.shadowRoot.querySelectorAll('.acctInfo');
+			expect(wireIterationArray.length).toBe(2);
+			expect(wireIterationArray[0].textContent).toBe(mockAccounts[0].Name);
+		});
+	});
+});
+```
+So, as you can see above, things get a bit more complicated here, but nothing super crazy. Let's break down what we're doing:
+
+1) We're importing the "registerApexTestWireAdapter" which Salesforce has provided to us to allow us to mock our wire adapter calls  
+2) We're importing the "getAccounts" apex method so we can tell the "registerApexTestWireAdapter" which wire call we are wanting to execute.  
+3) We're importing/requiring our mockDataJSON using this line here ```const mockAccounts = require('./mockData/wireMockData.json');``` so that we can use it later to send records to our LWC in the jest test.  
+4) We're registering our wire adapter so that we can run it in our jest test using this line ```const getAccountsWireAdapter = registerApexTestWireAdapter(getAccounts);```.  
+5) In our jest test we are using this line ```getAccountsWireAdapter.emit(mockAccounts);``` to force our LWC to call the wire method and have it return our mockAccounts to the component to display in our iterator.
+
+That's it, pretty simple once you give it a try, but very confusing when you take your first swing at it. Give it a shot, you'll likely find it's easier than you anticipated!
 
 ***
 
