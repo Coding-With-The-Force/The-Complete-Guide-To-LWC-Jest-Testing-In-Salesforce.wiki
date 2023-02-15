@@ -279,6 +279,87 @@ Quick, simple and painless right? I told you they'd get easier the further along
 
 Iterators, for:each and everything inbetween are gonna show up in tons of LWC's you make, and figuring out how to test them isn't the most obvious thing in the world. Let's go through a couple examples together on how to test iterators of every kind in your LWC's.
 
+Let's get right to it and update our component so that it has an iterator in the html that we can actually test!
+
+**LWC HTML:**
+
+```
+<template>
+	<p>{paragraphText}</p>
+	<lightning-button onclick={changePText}>Get New Paragraph Text</lightning-button>
+	<template lwc:if={renderImage}>
+		<img src="https://coolimage.png"/>
+	</template>
+	<template for:each={tacoList} for:item="taco">
+		<p class="tacoInfo" key={taco.Id}>
+			{taco.TacoType}
+		</p>
+	</template>
+</template>
+```
+
+**LWC JS**
+
+```
+import {LightningElement} from 'lwc';
+
+export default class JestDataBindExample extends LightningElement {
+	paragraphText = "Hi I'm a Talapia";
+	renderImage = false;
+	tacoList = [{Id:'1', TacoType:'Chalupa'}, {Id:'2', TacoType: 'Crunchy'}];
+
+	changePText(){
+		this.paragraphText = "Hi I'm a taco";	
+	
+```
+
+As you can see we have added the following code to our JS file ```tacoList = [{Id:'1', TacoType:'Chalupa'}, {Id:'2', TacoType: 'Crunchy'}];```. This is the array of elements that we will be iterating over to display in our HTML file.
+
+In our HTML file we have added the following 
+```
+<template for:each={tacoList} for:item="taco">
+		<p class="tacoInfo" key={taco.Id}>
+			{taco.TacoType}
+		</p>
+	</template> 
+```
+
+What this does is take our "tacoList" JS variable and iterate over it to produce paragraph elements for each item in our "tacoList" array. We are going to test in our jest test that this does indeed create two paragraph elements in our component and we are going to test that the values of the paragraph elements are correct. Let's take a look at the jest test now.
+
+**LWC Jest Test:**
+
+```
+import {createElement} from 'lwc';
+import jestDataBindExample from 'c/jest_data_bind_example';
+const TACO_VALUES = ['Chalupa', 'Crunchy'];
+describe('dataBindTests', ()=>{
+	beforeEach(()=>{
+		//Creating the jest_data_bind_example using the createElement command, so that we can test it
+		const lwc_jest_example_component = createElement('c-jest_data_bind_example', {
+			//verifying we made the correct element
+			is:jestDataBindExample
+		});
+		//Appending the jest_data_bind_example component to the document/DOM
+		document.body.appendChild(lwc_jest_example_component);
+	});
+
+	test('listIterationDisplay', ()=>{
+		const lwc_jest_example_component = document.querySelector('c-jest_data_bind_example');
+		//Creating an array/list from our content created from our iterator
+		const tacoList = Array.from(lwc_jest_example_component.shadowRoot.querySelectorAll('.tacoInfo'));
+		//Cleaning up our array so that it's only a list of the text content in our iterated elements
+		const tacoMap = tacoList.map(p => p.textContent);
+		expect(tacoMap.length).toBe(2);
+		//Use toEqual to compare objects, maps or lists
+		expect(tacoMap).toEqual(TACO_VALUES);
+	});
+});
+```
+
+As you can see this test is not incredibly complicated but it may be confusing if you aren't comfortable with some JS methods used within it. We are basically just grabbing all of our paragraph elements that we have created and placing them into an array in our lwc with this line ```const tacoList = Array.from(lwc_jest_example_component.shadowRoot.querySelectorAll('.tacoInfo'));```, then we are cleaning up that array to make it less ugly and only contain the textContent of our paragraph elements here ```const tacoMap = tacoList.map(p => p.textContent);```. After we make our clean array of our paragraph element values, we then check to ensure we only have two paragraph elements (since we only have two items in our array) and we check to ensure we have generated the right values in that array. 
+
+Pretty simple, but it does require some comfortability with JS Array methods so definitely check those out if the above code makes you a little uncomfortable.
+
 ***
 
 ### How to test Nested Components with Jest Tests  
