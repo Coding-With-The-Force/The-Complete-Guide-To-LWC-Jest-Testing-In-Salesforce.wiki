@@ -362,9 +362,99 @@ Pretty simple, but it does require some comfortability with JS Array methods so 
 
 ***
 
-### How to test Nested Components with Jest Tests  
+### How to test Child Components with Jest Tests  
 
-Got a component inside your component? Child components are likely a part of any quality made LWC and we absolutely need to know how to test that they are reacting right as well, so let's run through an example together of how to figure out whether your parent LWC's sweet cute little child LWC is working as expected below.   
+Got a component inside your component? Child components are likely a part of any quality made LWC and we absolutely need to know how to test that they are reacting right as well, so let's run through an example together of how to figure out whether your parent LWC's sweet cute little child LWC is working as expected below. 
+
+Let's take a look at our LWC with a child component added as well as the code for the child component below.
+
+**Parent LWC HTML:**
+
+```
+<template>
+	<p>{paragraphText}</p>
+	<lightning-button onclick={changePText}>Get New Paragraph Text</lightning-button>
+	<template lwc:if={renderImage}>
+		<img src="https://coolimage.png"/>
+	</template>
+	<template for:each={tacoList} for:item="taco">
+		<p class="tacoInfo" key={taco.Id}>
+			{taco.TacoType}
+		</p>
+	</template>
+        <!--Child component we've added-->
+	<c-jest_child_comp_example turtle-info={turtleInfo}></c-jest_child_comp_example>
+</template>
+```  
+
+**Parent LWC JS:**
+
+```
+import {LightningElement} from 'lwc';
+
+export default class JestDataBindExample extends LightningElement {
+	paragraphText = "Hi I'm a Talapia";
+	renderImage = false;
+	tacoList = [{Id:'1', TacoType:'Chalupa'}, {Id:'2', TacoType: 'Crunchy'}];
+        //JS variable we've added to pass to the child component
+	turtleInfo = 'Turtles are so magical';
+
+	changePText(){
+		this.paragraphText = "Hi I'm a taco";	
+	}
+}
+```
+
+**Child LWC HTML**
+
+```
+<template>
+	<h3 class='turtlePower'>{turtleInfo}</h3>
+</template>
+```
+
+**Child LWC JS**
+
+```
+import {LightningElement, api} from 'lwc';
+
+export default class JestChildCompExample extends LightningElement {
+	@api turtleInfo;
+}
+```
+
+If you take a look at the code above you'll notice that it's a very small and simple child component, basically all that takes place is we pass a string from the parent component to the child component on the load of the parent component. We just pass the child some sweet sweet turtle info. Nothing crazy here. If you're unfamiliar with how parent child communication works with LWC's definitely go check that out before proceeded with the jest test below.
+
+Parent LWC Jest Test:
+
+```
+import {createElement} from 'lwc';
+import jestDataBindExample from 'c/jest_data_bind_example';
+
+describe('dataBindTests', ()=>{
+	beforeEach(()=>{
+		//Creating the jest_data_bind_example using the createElement command, so that we can test it
+		const lwc_jest_example_component = createElement('c-jest_data_bind_example', {
+			//verifying we made the correct element
+			is:jestDataBindExample
+		});
+		//Appending the jest_data_bind_example component to the document/DOM
+		document.body.appendChild(lwc_jest_example_component);
+	});
+
+	test('turtleChildComponent', ()=>{
+		const lwc_jest_example_component = document.querySelector('c-jest_data_bind_example');
+                //Getting our child component using a query selector
+		const turtleChildComponent = lwc_jest_example_component.shadowRoot.querySelector('c-jest_child_comp_example');
+                const turtleHeader = turtleChildComponent.shadowRoot.querySelector('.turtlePower');
+                //Checking out the value of the turtleInfo variable (which is available due to the @api tag exposing it)
+		expect(turtleChildComponent.turtleInfo).toBe('Turtles are so magical');
+                expect(turtleHeader.textContent).toBe('Turtles are so magical');
+	});
+});
+```
+
+I realize this is a simple example, but this should give you a good idea of how easy it is to verify a child components received data as expected and are displaying the data like you are anticipating. It's surprisingly as simple as just querying for the component ```lwc_jest_example_component.shadowRoot.querySelector('c-jest_child_comp_example');```, assigning it to a variable and then verifying everything in just the same way we have been verifying our parent component throughout these examples. Pretty neato bandito... sorry lol.
 
 ***
 
