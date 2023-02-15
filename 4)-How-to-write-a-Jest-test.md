@@ -378,7 +378,15 @@ You, me, and your best friend Jean Ralphio have all got @wire methods in our LWC
 
 ### How to test Apex Method Calls with Jest Tests  
 
-If you aren't callin Apex somewhere in your LWC, was it even worth writing? Probably not. Lol, ok, that's definitely not true, but we still need to know how to test those Apex calls within our LWC's when we make them, so let's figure out how, ok pal??  
+If you aren't callin Apex somewhere in your LWC, was it even worth writing? Probably not. Lol, ok, that's definitely not true, but we still need to know how to test those Apex calls within our LWC's when we make them, so let's figure out how, ok pal??
+
+***
+
+### How to test LMS (Lightning Message Service) with Jest Tests  
+
+If you haven't used LMS yet, honestly you are missin out. It's one of the more complicated things to test, but it's not crazy hard, we'll just have to use more of that stubbing we found out about when testing apex class calls! Let's check check check it outttttt.  
+
+  
 
 
 
