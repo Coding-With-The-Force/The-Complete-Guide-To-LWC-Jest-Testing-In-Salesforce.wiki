@@ -207,6 +207,72 @@ We have now successfully dispatched our event in our jest test! However we need 
 
 Conditional rendering is pretty common in most LWC's, and making sure that an element is only rendered in the right scenario is crucial to ensuring your component works as intended (pending that's a feature of your LWC of course lol). In this section we're gonna find out how to test those scenarios, so let's check, check, check it outttt.  
 
+Just like in the previous two examples, first we need a component that actually has conditional rendering, so let's add that to the component we've been testing throughout this guide.
+
+LWC HTML File:
+
+```
+<template>
+	<p>{paragraphText}</p>
+	<lightning-button onclick={changePText}>Get New Paragraph Text</lightning-button>
+	<template lwc:if={renderImage}>
+		<img src="https://coolimage.png"/>
+	</template>
+</template>
+```  
+
+LWC JS File:
+
+```
+import {LightningElement} from 'lwc';
+
+export default class JestDataBindExample extends LightningElement {
+	paragraphText = "Hi I'm a Talapia";
+	renderImage = false;
+
+	changePText(){
+		this.paragraphText = "Hi I'm a taco";	
+	}
+}
+```
+
+As you can see in the files above, we've added some a conditionally rendered image to our html 
+```
+<template lwc:if={renderImage}>
+    <img src="https://coolimage.png"/>
+</template>
+```  
+And in our JS file we have declared the renderImage variable to be false ```renderImage = false;```. Now we've just gotta test to make sure that the element does not render when the component is in the page! Let's check out the jest test to do this now!
+
+LWC Jest Test:
+
+```
+import {createElement} from 'lwc';
+import jestDataBindExample from 'c/jest_data_bind_example';
+
+describe('dataBindTests', ()=>{
+	beforeEach(()=>{
+		//Creating the jest_data_bind_example using the createElement command, so that we can test it
+		const lwc_jest_example_component = createElement('c-jest_data_bind_example', {
+			//verifying we made the correct element
+			is:jestDataBindExample
+		});
+		//Appending the jest_data_bind_example component to the document/DOM
+		document.body.appendChild(lwc_jest_example_component);
+	});
+
+	test('testRenderOfImage', ()=>{
+		const lwc_jest_example_component = document.querySelector('c-jest_data_bind_example');
+		const image = lwc_jest_example_component.shadowRoot.querySelector('img');
+		expect(image).toBeNull();
+	});
+});
+```
+
+The name of our new test is the "testRenderOfImage" and it's a pretty simple test huh? Basically all we're doing is loading our LWC into the page and then looking for the img element we added and expecting it toBeNull since our boolean variable "renderImage" in the JS was set to false. Of course if you were testing the reverse (boolean variable set to true) you'd want that statement to be ```expect(image).not.toBeNull```.
+
+Quick, simple and painless right? I told you they'd get easier the further along we got in this guide!
+
 ***
 
 ### How to test Iterators with Jest Tests  
