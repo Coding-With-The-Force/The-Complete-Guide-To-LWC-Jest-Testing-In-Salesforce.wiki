@@ -41,14 +41,14 @@ The above example is extremely simple, in fact, it's so simple it's not even tes
 
 In Apex when you want to have something setup for you prior to a test method running you would use a method annotated with @testSetup. The beforeEach and the afterEach functions in jest work in the same way. beforeEach runs code before each of your jest tests run and the afterEach funtion runs after each jest test runs. Pretty niftyyyyy. Let's check that magic out in action.  
 
-beforeEach Example:  
+**beforeEach Example:**  
 ```
 beforeEach(()=>{
     console.log('I run before your test runs!');
 });
 ```
 
-afterEach Example:  
+**afterEach Example:**  
 ```
 afterEach(()=>{
     console.log('I run after your test runs!');
@@ -139,7 +139,7 @@ Chances are in the vast majority of your LWC's you're going to have js events in
 
 First things first, before we get to the jest test we need to ensure that we have a component with an actual event in it. So, let's just continue to add on to our existing component that we started building in the data binding section and give it a button that will change the value of the bind variables text on the click of the button.
 
-LWC HTML File:
+**LWC HTML File:**
 
 ```
 <template>
@@ -148,7 +148,7 @@ LWC HTML File:
 </template>
 ```
 
-LWC JS File:
+**LWC JS File:**
 
 ```
 import {LightningElement} from 'lwc';
@@ -162,7 +162,7 @@ export default class JestDataBindExample extends LightningElement {
 }
 ```
 
-LWC Jest Test File:
+**LWC Jest Test File:**
 
 ```
 import {createElement} from 'lwc';
@@ -209,7 +209,7 @@ Conditional rendering is pretty common in most LWC's, and making sure that an el
 
 Just like in the previous two examples, first we need a component that actually has conditional rendering, so let's add that to the component we've been testing throughout this guide.
 
-LWC HTML File:
+**LWC HTML File:**
 
 ```
 <template>
@@ -221,7 +221,7 @@ LWC HTML File:
 </template>
 ```  
 
-LWC JS File:
+**LWC JS File:**
 
 ```
 import {LightningElement} from 'lwc';
@@ -244,7 +244,7 @@ As you can see in the files above, we've added some a conditionally rendered ima
 ```  
 And in our JS file we have declared the renderImage variable to be false ```renderImage = false;```. Now we've just gotta test to make sure that the element does not render when the component is in the page! Let's check out the jest test to do this now!
 
-LWC Jest Test:
+**LWC Jest Test:**
 
 ```
 import {createElement} from 'lwc';
