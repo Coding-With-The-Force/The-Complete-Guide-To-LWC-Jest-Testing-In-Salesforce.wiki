@@ -17,6 +17,15 @@ node ./node_modules/@salesforce/sfdx-lwc-jest
 
 Run a Single Jest Test in your Project:
 
+There are two ways to run a single jest file in your project, you can either use the exact path of the LWC component or just use the name of the component using the -t parameter in the command. We'll take a look at both below:
+
+**Optional -t Parameter Example:**
+```
+node ./node_modules/@salesforce/sfdx-lwc-jest
+/bin/sfdx-lwc-jest -t nameOfLWCComponent
+```
+
+**Exact Path Example:**
 ```
 node ./node_modules/@salesforce/sfdx-lwc-jest
 /bin/sfdx-lwc-jest "exact path to your single test"
