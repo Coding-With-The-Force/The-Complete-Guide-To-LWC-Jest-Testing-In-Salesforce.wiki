@@ -701,6 +701,8 @@ And that's it! After that nothing is really out of the ordinary, however there a
 
 2) If you are testing an Apex call from an event (like a button click or something) you need to make sure you wait for that event to resolve before testing whether or not the page was updated successfully and unlike all of the above examples where we use ```Promise.resolve()``` we instead should use ```return new Promise(setImmediate).then(()=>{//test code here})```. This is due to how the order of operations work in JS for Promises. Promise.resolve() will not occur in at the right point in time to test, whereas Promise(setImmediate) will. Also, if you use setImmediate, make sure to import the following into your jest test at ```import {setImmediate} from 'timers';```, otherwise it may complain that setImmediate doesn't exist.  
 
+If you're interested in learning more about the timing of Promises [you can do so here](https://blog.insiderattack.net/promises-next-ticks-and-immediates-nodejs-event-loop-part-3-9226cbe7a6aa)  
+
 ***
 
 ### How to test LMS (Lightning Message Service) with Jest Tests  
