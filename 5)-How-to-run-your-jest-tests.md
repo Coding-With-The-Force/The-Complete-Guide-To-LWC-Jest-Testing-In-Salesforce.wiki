@@ -1,6 +1,6 @@
 ### How to Run your Jest Tests
 
-Once you've setup your project and written your jest tests, you likely want to actually run them! Below we'll go over the best ways to do that.
+Once you've setup your project and written your jest tests, you likely want to actually run them! However, jest tests cannot run from inside your salesforce org, nor can they be deployed to it! So you have to run them outside your org in an IDE or via a CI/CD tool you have at your disposal. Below we'll go over the best ways to run our jest tests.
 
 ***
 
