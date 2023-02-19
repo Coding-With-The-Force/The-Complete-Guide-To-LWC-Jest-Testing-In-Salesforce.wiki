@@ -567,6 +567,140 @@ That's it, pretty simple once you give it a try, but very confusing when you tak
 
 If you aren't callin Apex somewhere in your LWC, was it even worth writing? Probably not. Lol, ok, that's definitely not true, but we still need to know how to test those Apex calls within our LWC's when we make them, so let's figure out how, ok pal??
 
+When testing Apex methods we are going to be using something a little new. We're going to use mocking, but it's a bit different from the mocking we used for wire methods because we are going to have to use jests native mocking system to produce our own mock!
+
+Now you may be asking, why do we need to even mock this? Couldn't we just have our component call our Apex class method and have it return results to us? The answer is unfortunately no, when we run jest tests we can't run them in our Salesforce org and therefore they have no ability to gain the context of our org or use the apex classes that run within them, so we must always mock apex callouts. 
+
+So let's figure out how to do this. The first thing we're gonna take a look at is the component we will be testing and the apex class it uses below.
+
+**Apex Class:**
+
+```
+public with sharing class Jest_Apex_Call_Example
+{
+        //Make sure in a real life scenario to actually use proper error handling here and ideally a selector class
+	@AuraEnabled
+	public static List<Case> getKewlCases(String subject){
+		return [SELECT Id, Subject FROM Case WHERE Subject = :subject];
+	}
+}
+```  
+
+**LWC HTML File:**  
+
+```
+<template>
+	<template for:each={cases} for:item="caseVal">
+		<p class="caseInfo" key={caseVal.Id}>
+			{caseVal.Subject}
+		</p>
+	</template>
+</template>
+```  
+
+**LWC JS File:**  
+
+```
+import {LightningElement} from 'lwc';
+import getCases from '@salesforce/apex/Jest_Apex_Call_Example.getKewlCases';
+
+export default class JestDataBindExample extends LightningElement {
+	cases;
+        errors;
+
+	connectedCallback() {
+		this.getCasesToDisplay();
+	}
+
+	getCasesToDisplay(){
+		getCases({'subject':'kewl case'}).then(result=>{
+			this.cases = result;
+		}).catch(error=>{
+                        this.errors = error;
+		});
+	}
+}
+```  
+The above LWC calls out to an apex method, retrieves cases from the apex method and then uses an iterator in the HTML to display all of the cases on the page to a user. What we now need to do is figure out how to write a jest test that will test whether or not the LWC would display the cases as intended if it had successfully retrieved them from the Apex Controller. Let's take a look at how to do this.  
+
+**Mock Case Data (cases.json)**
+
+```
+[
+  {"Subject":  "kewl case", "Id":  "0054R00002fDGthQAG"}
+]
+```
+
+
+**LWC Jest Test:**
+
+```
+import {createElement} from 'lwc';
+import jestDataBindExample from 'c/jest_data_bind_example';
+import getCases from '@salesforce/apex/Jest_Apex_Call_Example.getKewlCases';
+
+//Requiring a mock JSON object of case data (shown above)
+const mockCases = require('./mockData/cases.json');
+
+//Creating our jest mock to fake the call to our Apex Controller
+jest.mock('@salesforce/apex/Jest_Apex_Call_Example.getKewlCases',
+	()=>({
+		default:jest.fn()
+	}), {
+	//Must use this virtual option parameter because we cannot load our apex class during this test run
+		virtual:true
+});
+
+describe('dataBindTests', ()=>{
+	beforeEach(()=>{
+                //Setting the return value of our mocked apex method. We are setting it in the before each because it runs in the connectedCallback
+                //of the LWC 
+		getCases.mockResolvedValue(mockCases);
+		//Creating the jest_data_bind_example using the createElement command, so that we can test it
+		const lwc_jest_example_component = createElement('c-jest_data_bind_example', {
+			//verifying we made the correct element
+			is:jestDataBindExample
+		});
+		//Appending the jest_data_bind_example component to the document/DOM
+		document.body.appendChild(lwc_jest_example_component);
+	});
+
+	test('Successful call and display of cases', ()=>{
+		const lwc_jest_example_component = document.querySelector('c-jest_data_bind_example');
+                //Finding our case values in the LWC and checking to ensure they displayed as we anticipated they would.
+		const listOfCases = lwc_jest_example_component.shadowRoot.querySelectorAll('.caseInfo');
+		expect(listOfCases.length).toBe(1);
+		expect(listOfCases[0].textContent).toBe(mockCases[0].Subject);
+	});
+});
+```
+
+As you can see this is not crazy difficult, there's just a bunch of weird stuff going on that needs some explaining. First things first, just like in the @wire example you need to use a json file to mock your data (ideally), that's why we have created the cases.json file, and you'll store it in the EXACT same way we stored the json file for the wire example up above (so just scroll up there and reference those steps). 
+
+Second we need to create our mock method for our Apex method call and we do so using the following code: 
+```
+jest.mock('@salesforce/apex/Jest_Apex_Call_Example.getKewlCases',
+	()=>({
+		default:jest.fn()
+	}), {
+	//Must use this virtual option parameter because we cannot load our apex class during this test run
+		virtual:true
+});
+```
+
+The above code tells jest when we run our tests the following:
+1) When the method '@salesforce/apex/Jest_Apex_Call_Example.getKewlCases' is called in our code we need to run a fake method instead of the real thing. We do this by using the ```jest.mock('@salesforce/apex/Jest_Apex_Call_Example.getKewlCases')```
+2) The ```default:jest.fn()``` is telling jest to use a mocked method call for the default export of the node module. This is confusing, but just know that when importing an apex method call to your LWC, it uses the keyword default to export that apex class to you (If you'd like to learn more about default modules [can do so here](https://www.geeksforgeeks.org/what-is-export-default-in-javascript/)).  
+3) We are telling this mock that it is a virual mock using this line ```virtual:true``` and we do this because there is no way to truly import our apex module into this jest test for use due to the fact that we can't run jest tests inside our Salesforce org. If we don't use this option the jest test will fail because it is expecting us to provide it with a js module that it can see and run.  
+
+After we setup this jest mock method the only thing we need to do is tell it what data it should return, and we do so with this line ```getCases.mockResolvedValue(mockCases);```. This informs jest that whenever the apex class is called it should successfully return our mockCases.json for the LWC to use.
+
+And that's it! After that nothing is really out of the ordinary, however there are two other things you should know exist when you are mocking Apex Class callouts:
+
+1) There is also a method called ```mockRejectedValue``` that you should use in place of ```mockResolvedValue``` if you would like to test error/exception scenarios. You will also pass this some JSON you expect it to receive.  
+
+2) If you are testing an Apex call from an event (like a button click or something) you need to make sure you wait for that event to resolve before testing whether or not the page was updated successfully and unlike all of the above examples where we use ```Promise.resolve()``` we instead should use ```return new Promise(setImmediate).then(()=>{//test code here})```. This is due to how the order of operations work in JS for Promises. Promise.resolve() will not occur in at the right point in time to test, whereas Promise(setImmediate) will. Also, if you use setImmediate, make sure to import the following into your jest test at ```import {setImmediate} from 'timers';```, otherwise it may complain that setImmediate doesn't exist.  
+
 ***
 
 ### How to test LMS (Lightning Message Service) with Jest Tests  
